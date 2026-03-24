@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Smart Saving Journal | Multi-Akun Tabungan</title>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: #f9fafb;
+            color: #1f2937;
+            line-height: 1.5;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* Watermark Background */
+        body::before {
+            content: "Smart Saving Journal";
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 12px;
+            color: rgba(156, 163, 175, 0.3);
+            font-weight: 500;
+            pointer-events: none;
+            z-index: 1000;
+            font-family: monospace;
+            letter-spacing: 1px;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo i {
+            font-size: 2rem;
+            color: #10b981;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+            letter-spacing: -0.025em;
+        }
+
+        /* Button Styles */
+        .btn-primary {
+            background: #10b981;
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.75rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: white;
+            border: 1px solid #e5e7eb;
+            color: #374151;
+            padding: 0.5rem 1rem;
+            border-radius: 0.75rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #f9fafb;
+            border-color: #d1d5db;
+        }
+
+        .btn-danger {
+            background: white;
+            border: 1px solid #e5e7eb;
+            color: #dc2626;
+            padding: 0.5rem 1rem;
+            border-radius: 0.75rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-danger:hover {
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+
+        /* Akun Section */
+        .akun-section {
+            margin-bottom: 2rem;
+        }
+
+        .akun-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .akun-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #6b7280;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .akun-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .akun-item {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 1rem;
+            padding: 0.75rem 1.25rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+        }
+
+        .akun-item:hover {
+            border-color: #10b981;
+            transform: translateY(-2px);
+        }
+
+        .akun-item.active {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-color: #10b981;
+            color: white;
+        }
+
+        .akun-item.active .akun-name {
+            color: white;
+        }
+
+        .akun-item.active .akun-balance {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .akun-name {
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .akun-balance {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .delete-akun-btn {
+            background: none;
+            border: none;
+            color: #9ca3af;
+            cursor: pointer;
+            padding: 0.25rem;
+            margin-left: 0.5rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .delete-akun-btn:hover {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .akun-item.active .delete-akun-btn {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .akun-item.active .delete-akun-btn:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border-radius: 1rem;
+            border: 1px solid #f3f4f6;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Total Card */
+        .total-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .total-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .total-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .badge {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .total-amount {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #1f2937;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.025em;
+        }
+
+        /* Grid Analisis */
+        .analisis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #f3f4f6;
+        }
+
+        .analisis-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .analisis-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #9ca3af;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.25rem;
+        }
+
+        .analisis-value {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.25rem;
+        }
+
+        .analisis-date {
+            font-size: 0.7rem;
+            color: #9ca3af;
+        }
+
+        /* Form Card */
+        .form-card {
+            padding: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-title i {
+            color: #10b981;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (min-width: 640px) {
+            .form-group {
+                flex-direction: row;
+            }
+        }
+
+        .input-wrapper {
+            flex: 1;
+        }
+
+        .input-label {
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #6b7280;
+            margin-bottom: 0.25rem;
+            display: block;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.75rem;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .rupiah-input {
+            position: relative;
+        }
+
+        .rupiah-symbol {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+
+        .rupiah-input input {
+            padding-left: 2rem;
+        }
+
+        .btn-simpan {
+            background: #10b981;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            font-size: 0.875rem;
+            width: 100%;
+        }
+
+        @media (min-width: 640px) {
+            .btn-simpan {
+                width: auto;
+                margin-top: 1.5rem;
+            }
+        }
+
+        .btn-simpan:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+
+        .form-note {
+            font-size: 0.7rem;
+            color: #9ca3af;
+            margin-top: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        /* Riwayat Card */
+        .riwayat-card {
+            overflow: hidden;
+        }
+
+        .riwayat-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid #f3f4f6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .riwayat-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #374151;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .badge-count {
+            background: #f3f4f6;
+            color: #4b5563;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .riwayat-list {
+            max-height: 420px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+        }
+
+        .riwayat-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .riwayat-list::-webkit-scrollbar-track {
+            background: #f3f4f6;
+            border-radius: 10px;
+        }
+
+        .riwayat-list::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 10px;
+        }
+
+        .riwayat-list::-webkit-scrollbar-thumb:hover {
+            background: #10b981;
+        }
+
+        .riwayat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid #f9fafb;
+            transition: all 0.2s ease;
+            animation: fadeSlideUp 0.3s ease forwards;
+        }
+
+        .riwayat-item:hover {
+            background: #f9fafb;
+        }
+
+        .riwayat-info {
+            flex: 1;
+        }
+
+        .riwayat-nominal {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 0.25rem;
+        }
+
+        .riwayat-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .date-badge {
+            font-size: 0.7rem;
+            background: #f3f4f6;
+            padding: 0.125rem 0.5rem;
+            border-radius: 9999px;
+            color: #6b7280;
+        }
+
+        .keterangan-badge {
+            font-size: 0.7rem;
+            background: #ecfdf5;
+            color: #065f46;
+            padding: 0.125rem 0.5rem;
+            border-radius: 9999px;
+        }
+
+        .empty-text {
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+
+        .btn-delete {
+            background: none;
+            border: none;
+            color: #9ca3af;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 9999px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-delete:hover {
+            color: #ef4444;
+            background: #fef2f2;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            max-width: 400px;
+            width: 90%;
+            animation: fadeSlideUp 0.3s ease;
+        }
+
+        .modal-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.75rem;
+            margin-bottom: 1rem;
+            font-family: inherit;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #9ca3af;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #f3f4f6;
+        }
+
+        /* Animations */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            bottom: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f2937;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            z-index: 1001;
+            transition: opacity 0.3s ease;
+        }
+
+        @media (max-width: 640px) {
+            .total-amount {
+                font-size: 1.875rem;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+            
+            .logo h1 {
+                font-size: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-piggy-bank"></i>
+                <h1>Smart Saving Journal</h1>
+            </div>
+            <button id="tambahAkunBtn" class="btn-primary">
+                <i class="fas fa-plus"></i> Akun Baru
+            </button>
+        </div>
+
+        <!-- Akun Section -->
+        <div class="akun-section">
+            <div class="akun-header">
+                <div class="akun-title">
+                    <i class="fas fa-users"></i>
+                    <span>Akun Tabungan</span>
+                </div>
+                <button id="resetAllAkunBtn" class="btn-danger">
+                    <i class="fas fa-trash-alt"></i> Reset Semua Akun
+                </button>
+            </div>
+            <div id="akunListContainer" class="akun-list">
+                <!-- Akun akan di-render via JS -->
+            </div>
+        </div>
+
+        <!-- Total Saldo Card -->
+        <div class="card total-card">
+            <div class="total-header">
+                <div class="total-label">
+                    <i class="fas fa-wallet"></i>
+                    <span>Total Tabungan</span>
+                    <span id="currentAkunName" class="badge">-</span>
+                </div>
+                <span class="badge">IDR</span>
+            </div>
+            <div class="total-amount">
+                <span id="totalSaldo">Rp0</span>
+            </div>
+            <div class="analisis-grid">
+                <div class="analisis-item">
+                    <div class="analisis-label">Analisis Harian</div>
+                    <div class="analisis-value" id="analisisHarian">Rp0</div>
+                    <div class="analisis-date" id="hariIniLabel">-</div>
+                </div>
+                <div class="analisis-item">
+                    <div class="analisis-label">Analisis Bulanan</div>
+                    <div class="analisis-value" id="analisisBulanan">Rp0</div>
+                    <div class="analisis-date" id="bulanIniLabel">-</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Input -->
+        <div class="card form-card">
+            <div class="form-title">
+                <i class="fas fa-plus-circle"></i>
+                <span>Tambah Pemasukan ke <span id="formAkunName">-</span></span>
+            </div>
+            <div class="form-group">
+                <div class="input-wrapper">
+                    <label class="input-label">Nominal (Rp)</label>
+                    <div class="rupiah-input">
+                        <span class="rupiah-symbol">Rp</span>
+                        <input type="text" id="nominalInput" class="input-field" placeholder="0" style="padding-left: 2rem;">
+                    </div>
+                </div>
+                <div class="input-wrapper">
+                    <label class="input-label">Keterangan (opsional)</label>
+                    <input type="text" id="keteranganInput" class="input-field" placeholder="Contoh: Gaji, Bonus, THR...">
+                </div>
+                <button id="simpanBtn" class="btn-simpan">
+                    <i class="fas fa-save"></i> Simpan
+                </button>
+            </div>
+            <div class="form-note">
+                <i class="far fa-calendar-alt"></i>
+                <span>Tanggal akan dicatat otomatis (hari ini: <span id="previewTanggal">-</span>)</span>
+            </div>
+        </div>
+
+        <!-- Riwayat Tabungan -->
+        <div class="card riwayat-card">
+            <div class="riwayat-header">
+                <div class="riwayat-title">
+                    <i class="fas fa-history"></i>
+                    <span>Riwayat Tabungan - <span id="riwayatAkunName">-</span></span>
+                </div>
+                <span id="jumlahData" class="badge-count">0 catatan</span>
+            </div>
+            <div id="listRiwayatContainer" class="riwayat-list">
+                <div class="riwayat-item" style="justify-content: center; color: #9ca3af;">
+                    <i class="far fa-folder-open"></i> Belum ada catatan tabungan. Yuk tambah!
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <i class="fas fa-database"></i> Data tersimpan di localStorage | <i class="fas fa-users"></i> Multi-Akun Support
+        </div>
+    </div>
+
+    <!-- Modal Tambah Akun -->
+    <div id="modalAkun" class="modal">
+        <div class="modal-content">
+            <div class="modal-title">Buat Akun Tabungan Baru</div>
+            <input type="text" id="namaAkunInput" class="modal-input" placeholder="Nama akun (contoh: Tabungan Keluarga, Dana Darurat, Liburan)">
+            <div class="modal-buttons">
+                <button id="batalModalBtn" class="btn-secondary">Batal</button>
+                <button id="simpanAkunBtn" class="btn-primary">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Structure
+        let accounts = []; // { id, name, transactions: [] }
+        let currentAccountId = null;
+
+        // DOM Elements
+        const akunListContainer = document.getElementById('akunListContainer');
+        const totalSaldoSpan = document.getElementById('totalSaldo');
+        const analisisHarianSpan = document.getElementById('analisisHarian');
+        const analisisBulananSpan = document.getElementById('analisisBulanan');
+        const hariIniLabel = document.getElementById('hariIniLabel');
+        const bulanIniLabel = document.getElementById('bulanIniLabel');
+        const listContainer = document.getElementById('listRiwayatContainer');
+        const jumlahDataSpan = document.getElementById('jumlahData');
+        const nominalInput = document.getElementById('nominalInput');
+        const keteranganInput = document.getElementById('keteranganInput');
+        const simpanBtn = document.getElementById('simpanBtn');
+        const tambahAkunBtn = document.getElementById('tambahAkunBtn');
+        const resetAllAkunBtn = document.getElementById('resetAllAkunBtn');
+        const previewTanggalSpan = document.getElementById('previewTanggal');
+        const currentAkunNameSpan = document.getElementById('currentAkunName');
+        const formAkunNameSpan = document.getElementById('formAkunName');
+        const riwayatAkunNameSpan = document.getElementById('riwayatAkunName');
+        
+        // Modal Elements
+        const modalAkun = document.getElementById('modalAkun');
+        const namaAkunInput = document.getElementById('namaAkunInput');
+        const simpanAkunBtn = document.getElementById('simpanAkunBtn');
+        const batalModalBtn = document.getElementById('batalModalBtn');
+
+        // Format Rupiah
+        function formatRupiah(angka) {
+            if (angka === null || angka === undefined || isNaN(angka)) angka = 0;
+            return new Intl.NumberFormat('id-ID', { 
+                style: 'currency', 
+                currency: 'IDR', 
+                minimumFractionDigits: 0, 
+                maximumFractionDigits: 0 
+            }).format(angka);
+        }
+
+        // Parse Rupiah ke Number
+        function parseRupiahToNumber(str) {
+            if (!str) return 0;
+            let cleaned = str.replace(/[^0-9]/g, '');
+            return parseInt(cleaned, 10) || 0;
+        }
+
+        // Format Input Rupiah
+        function formatInputRupiah(value) {
+            if (!value) return '';
+            let number = value.replace(/[^0-9]/g, '');
+            if (number === '') return '';
+            let intVal = parseInt(number, 10);
+            if (isNaN(intVal)) return '';
+            return new Intl.NumberFormat('id-ID').format(intVal);
+        }
+
+        // Handle Input Nominal
+        function handleNominalInput(e) {
+            let raw = e.target.value;
+            let numeric = parseRupiahToNumber(raw);
+            if (numeric === 0 && raw !== '0') {
+                e.target.value = '';
+            } else {
+                e.target.value = formatRupiah(numeric).replace('Rp', '').trim();
+            }
+        }
+        nominalInput.addEventListener('input', handleNominalInput);
+
+        // Get Today Info
+        function getTodayInfo() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth() + 1;
+            const day = now.getDate();
+            const tanggalDisplay = `${day}/${month}/${year}`;
+            return { year, month, day, tanggalDisplay, fullDate: now };
+        }
+
+        // Create Transaction
+        function createTransaction(nominalValue, keterangan) {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth() + 1;
+            const day = now.getDate();
+            const tanggalISO = now.toISOString();
+            const tanggalDisplay = `${day}/${month}/${year}`;
+            return {
+                id: Date.now() + Math.random() * 10000,
+                nominal: nominalValue,
+                keterangan: keterangan || '',
+                tanggalISO: tanggalISO,
+                tanggalDisplay: tanggalDisplay,
+                tahun: year,
+                bulan: month,
+                hari: day,
+                timestamp: now.getTime()
+            };
+        }
+
+        // Get Current Account
+        function getCurrentAccount() {
+            if (!currentAccountId) return null;
+            return accounts.find(acc => acc.id === currentAccountId);
+        }
+
+        // Hitung Total Saldo Akun
+        function hitungTotalSaldo(account) {
+            if (!account) return 0;
+            return account.transactions.reduce((sum, t) => sum + t.nominal, 0);
+        }
+
+        // Analisis Harian Akun
+        function hitungAnalisisHarian(account) {
+            if (!account) return 0;
+            const today = new Date();
+            const tahunSekarang = today.getFullYear();
+            const bulanSekarang = today.getMonth() + 1;
+            const hariSekarang = today.getDate();
+            
+            return account.transactions
+                .filter(t => t.tahun === tahunSekarang && t.bulan === bulanSekarang && t.hari === hariSekarang)
+                .reduce((sum, t) => sum + t.nominal, 0);
+        }
+
+        // Analisis Bulanan Akun
+        function hitungAnalisisBulanan(account) {
+            if (!account) return 0;
+            const today = new Date();
+            const tahunSekarang = today.getFullYear();
+            const bulanSekarang = today.getMonth() + 1;
+            
+            return account.transactions
+                .filter(t => t.tahun === tahunSekarang && t.bulan === bulanSekarang)
+                .reduce((sum, t) => sum + t.nominal, 0);
+        }
+
+        // Render Akun List
+        function renderAkunList() {
+            if (!akunListContainer) return;
+            
+            if (accounts.length === 0) {
+                akunListContainer.innerHTML = `<div style="width: 100%; text-align: center; padding: 2rem; color: #9ca3af;">
+                    <i class="fas fa-folder-open"></i> Belum ada akun. Klik "Akun Baru" untuk memulai
+                </div>`;
+                return;
+            }
+            
+            const akunHTML = accounts.map(acc => {
+                const total = hitungTotalSaldo(acc);
+                const isActive = currentAccountId === acc.id;
+                return `
+                    <div class="akun-item ${isActive ? 'active' : ''}" data-id="${acc.id}">
+                        <i class="fas fa-piggy-bank"></i>
+                        <div>
+                            <div class="akun-name">${escapeHtml(acc.name)}</div>
+                            <div class="akun-balance">${formatRupiah(total)}</div>
+                        </div>
+                        <button class="delete-akun-btn" data-id="${acc.id}" data-name="${escapeHtml(acc.name)}">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+            
+            akunListContainer.innerHTML = akunHTML;
+            
+            // Event listener untuk pilih akun
+            document.querySelectorAll('.akun-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('delete-akun-btn') || e.target.parentElement.classList.contains('delete-akun-btn')) {
+                        return;
+                    }
+                    const id = Number(item.getAttribute('data-id'));
+                    if (id && id !== currentAccountId) {
+                        currentAccountId = id;
+                        updateUIForCurrentAccount();
+                        showNotification(`Berpindah ke akun ${escapeHtml(getCurrentAccount()?.name || '')}`);
+                    }
+                });
+            });
+            
+            // Event listener untuk hapus akun
+            document.querySelectorAll('.delete-akun-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const id = Number(btn.getAttribute('data-id'));
+                    const name = btn.getAttribute('data-name');
+                    if (confirm(`Hapus akun "${name}"? Semua data tabungan dalam akun ini akan hilang permanen!`)) {
+                        hapusAkun(id);
+                    }
+                });
+            });
+        }
+        
+        function hapusAkun(accountId) {
+            const index = accounts.findIndex(acc => acc.id === accountId);
+            if (index !== -1) {
+                accounts.splice(index, 1);
+                
+                if (currentAccountId === accountId) {
+                    currentAccountId = accounts.length > 0 ? accounts[0].id : null;
+                }
+                
+                saveToLocalStorage();
+                renderAkunList();
+                updateUIForCurrentAccount();
+                showNotification('Akun berhasil dihapus');
+            }
+        }
+        
+        // Update UI untuk akun yang aktif
+        function updateUIForCurrentAccount() {
+            const currentAccount = getCurrentAccount();
+            
+            if (!currentAccount) {
+                totalSaldoSpan.innerText = formatRupiah(0);
+                analisisHarianSpan.innerText = formatRupiah(0);
+                analisisBulananSpan.innerText = formatRupiah(0);
+                currentAkunNameSpan.innerText = 'Tidak ada akun';
+                formAkunNameSpan.innerText = 'tidak ada akun';
+                riwayatAkunNameSpan.innerText = 'tidak ada akun';
+                jumlahDataSpan.innerText = '0 catatan';
+                renderRiwayatList();
+                return;
+            }
+            
+            const totalSaldo = hitungTotalSaldo(currentAccount);
+            const harian = hitungAnalisisHarian(currentAccount);
+            const bulanan = hitungAnalisisBulanan(currentAccount);
+            
+            totalSaldoSpan.innerText = formatRupiah(totalSaldo);
+            analisisHarianSpan.innerText = formatRupiah(harian);
+            analisisBulananSpan.innerText = formatRupiah(bulanan);
+            currentAkunNameSpan.innerText = currentAccount.name;
+            formAkunNameSpan.innerText = currentAccount.name;
+            riwayatAkunNameSpan.innerText = currentAccount.name;
+            
+            const todayDate = new Date();
+            const dayNow = todayDate.getDate();
+            const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            const monthName = monthNames[todayDate.getMonth()];
+            hariIniLabel.innerText = `${dayNow} ${monthName} ${todayDate.getFullYear()}`;
+            bulanIniLabel.innerText = `${monthName} ${todayDate.getFullYear()}`;
+            
+            jumlahDataSpan.innerText = `${currentAccount.transactions.length} catatan`;
+            
+            renderRiwayatList();
+            saveToLocalStorage();
+        }
+        
+        // Render Riwayat untuk akun aktif
+        function renderRiwayatList() {
+            const currentAccount = getCurrentAccount();
+            if (!listContainer) return;
+            
+            if (!currentAccount || currentAccount.transactions.length === 0) {
+                listContainer.innerHTML = `<div class="riwayat-item" style="justify-content: center; color: #9ca3af;">
+                    <i class="far fa-folder-open"></i> Belum ada catatan tabungan. Yuk tambah!
+                </div>`;
+                return;
+            }
+            
+            const sorted = [...currentAccount.transactions].sort((a,b) => b.timestamp - a.timestamp);
+            
+            const itemsHTML = sorted.map((item) => {
+                return `
+                    <div class="riwayat-item" data-id="${item.id}">
+                        <div class="riwayat-info">
+                            <div class="riwayat-nominal">${formatRupiah(item.nominal)}</div>
+                            <div class="riwayat-meta">
+                                <span class="date-badge"><i class="far fa-calendar-alt"></i> ${item.tanggalDisplay}</span>
+                                ${item.keterangan ? `<span class="keterangan-badge"><i class="fas fa-tag"></i> ${escapeHtml(item.keterangan)}</span>` : ''}
+                            </div>
+                            ${!item.keterangan ? '<div class="empty-text">Tidak ada keterangan</div>' : ''}
+                        </div>
+                        <button class="btn-delete" data-id="${item.id}">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+            
+            listContainer.innerHTML = itemsHTML;
+            
+            document.querySelectorAll('.btn-delete').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const id = Number(btn.getAttribute('data-id'));
+                    if (confirm('Hapus catatan ini? Data akan dihapus permanen.')) {
+                        hapusTransaksiById(id);
+                    }
+                });
+            });
+        }
+        
+        function hapusTransaksiById(transactionId) {
+            const currentAccount = getCurrentAccount();
+            if (currentAccount) {
+                currentAccount.transactions = currentAccount.transactions.filter(t => t.id !== transactionId);
+                updateUIForCurrentAccount();
+                showNotification('Catatan berhasil dihapus');
+            }
+        }
+        
+        function tambahTransaksi(nominalNumber, keterangan) {
+            const currentAccount = getCurrentAccount();
+            if (!currentAccount) {
+                alert('Pilih atau buat akun terlebih dahulu');
+                return false;
+            }
+            
+            if (nominalNumber <= 0) {
+                alert('Nominal harus lebih besar dari 0');
+                return false;
+            }
+            
+            const newTransaction = createTransaction(nominalNumber, keterangan.trim());
+            currentAccount.transactions.push(newTransaction);
+            updateUIForCurrentAccount();
+            return true;
+        }
+        
+        function tambahAkun(nama) {
+            if (!nama || nama.trim() === '') {
+                alert('Nama akun tidak boleh kosong');
+                return false;
+            }
+            
+            const newAccount = {
+                id: Date.now(),
+                name: nama.trim(),
+                transactions: []
+            };
+            
+            accounts.push(newAccount);
+            
+            if (!currentAccountId) {
+                currentAccountId = newAccount.id;
+            }
+            
+            saveToLocalStorage();
+            renderAkunList();
+            updateUIForCurrentAccount();
+            return true;
+        }
+        
+        function resetAllAkun() {
+            const confirmReset = confirm('⚠️ PERINGATAN: Semua akun dan data tabungan akan dihapus permanen! Apakah Anda yakin?');
+            if (confirmReset) {
+                accounts = [];
+                currentAccountId = null;
+                saveToLocalStorage();
+                renderAkunList();
+                updateUIForCurrentAccount();
+                showNotification('Semua akun telah dihapus');
+            }
+        }
+        
+        function saveToLocalStorage() {
+            localStorage.setItem('smartSavingJournalMulti', JSON.stringify({
+                accounts: accounts,
+                currentAccountId: currentAccountId
+            }));
+        }
+        
+        function loadFromLocalStorage() {
+            const stored = localStorage.getItem('smartSavingJournalMulti');
+            if (stored) {
+                try {
+                    const data = JSON.parse(stored);
+                    accounts = data.accounts || [];
+                    currentAccountId = data.currentAccountId || (accounts.length > 0 ? accounts[0].id : null);
+                } catch(e) { 
+                    console.warn(e); 
+                    accounts = [];
+                    currentAccountId = null;
+                }
+            } else {
+                // Data contoh untuk demo
+                accounts = [
+                    {
+                        id: Date.now(),
+                        name: "Tabungan Utama",
+                        transactions: []
+                    },
+                    {
+                        id: Date.now() + 1,
+                        name: "Dana Darurat",
+                        transactions: []
+                    }
+                ];
+                currentAccountId = accounts[0].id;
+            }
+            
+            renderAkunList();
+            updateUIForCurrentAccount();
+        }
+        
+        function showNotification(msg) {
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.innerHTML = `<i class="fas fa-check-circle"></i> ${msg}`;
+            document.body.appendChild(notif);
+            setTimeout(() => {
+                notif.style.opacity = '0';
+                setTimeout(() => notif.remove(), 300);
+            }, 2000);
+        }
+        
+        function setPreviewTanggal() {
+            const today = getTodayInfo();
+            previewTanggalSpan.innerText = today.tanggalDisplay;
+        }
+        
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+        
+        // Modal Handlers
+        function openModal() {
+            modalAkun.classList.add('active');
+            namaAkunInput.value = '';
+            namaAkunInput.focus();
+        }
+        
+        function closeModal() {
+            modalAkun.classList.remove('active');
+        }
+        
+        function handleSimpanAkun() {
+            const nama = namaAkunInput.value.trim();
+            if (tambahAkun(nama)) {
+                closeModal();
+            }
+        }
+        
+        // Event Listeners
+        simpanBtn.addEventListener('click', () => {
+            let rawNominal = nominalInput.value;
+            let nominalNumber = parseRupiahToNumber(rawNominal);
+            const keterangan = keteranganInput.value;
+            if (nominalNumber <= 0) {
+                alert('Masukkan nominal yang valid (minimal Rp1)');
+                return;
+            }
+            if (tambahTransaksi(nominalNumber, keterangan)) {
+                nominalInput.value = '';
+                keteranganInput.value = '';
+                nominalInput.focus();
+                showNotification('Berhasil menambahkan catatan! ✨');
+            }
+        });
+        
+        tambahAkunBtn.addEventListener('click', openModal);
+        resetAllAkunBtn.addEventListener('click', resetAllAkun);
+        simpanAkunBtn.addEventListener('click', handleSimpanAkun);
+        batalModalBtn.addEventListener('click', closeModal);
+        
+        modalAkun.addEventListener('click', (e) => {
+            if (e.target === modalAkun) closeModal();
+        });
+        
+        nominalInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') simpanBtn.click(); });
+        keteranganInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') simpanBtn.click(); });
+        namaAkunInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleSimpanAkun(); });
+        
+        // Initialize
+        setPreviewTanggal();
+        loadFromLocalStorage();
+    </script>
+</body>
+</html>
